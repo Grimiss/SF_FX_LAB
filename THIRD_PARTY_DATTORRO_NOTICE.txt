@@ -1,0 +1,16 @@
+DattorroReverbNode by khoin
+Official source: https://github.com/khoin/DattorroReverbNode
+Original source file: dattorroReverb.js
+Source blob SHA: 05ce3a294b380b731052fd2c70b63ae2c905dff5
+Licence: Public domain + no liability
+
+In jurisdictions that recognize copyright laws, this software is to
+be released into the public domain.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+THE AUTHOR(S) SHALL NOT BE LIABLE FOR ANYTHING, ARISING FROM, OR IN
+CONNECTION WITH THE SOFTWARE OR THE DISTRIBUTION OF THE SOFTWARE.
+
+This Sound Factory worklet adapts the original Dattorro DSP topology and
+processing algorithm with Sound Factory-specific freeze and reliability changes.
+No demonstration audio or third-party sound recordings are redistributed.

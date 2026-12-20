@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Factory FX Lab</title>
+<link rel="stylesheet" href="fx-inserts-stage1.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191a1c;color:#deddd6;font:14px system-ui}
+#toolbar{display:flex;align-items:center;gap:12px;padding:8px;flex-wrap:wrap;background:#222325}#toolbar button{color:#deddd6;background:#303234;border:1px solid #505255;border-radius:4px;padding:7px 12px}
+#toolbar input{max-width:230px}#status{font-size:12px}#sfInsertRackDialog.sfi-rack:not(.sfi-single){top:64px;max-height:calc(100vh - 72px);height:calc(100vh - 72px)}
+</style></head><body>
+<div id="toolbar"><strong>SOUND FACTORY / FX LAB</strong><button id="open">Open rack</button><input id="audio" type="file" accept="audio/*" aria-label="Audio file"><button id="play" disabled>Play loop</button><button id="stop" disabled>Stop</button><span id="status" role="status">Choose an audio file to audition the effects.</span></div>
+<script src="track-character.js"></script><script src="tape-dsp.js"></script><script src="oscillifilter-dsp.js"></script><script src="delometer-engine.js"></script><script src="fxlab-phase1.js"></script><script src="fx-arch02-library.js"></script><script src="fx-inserts-stage1.js"></script><script src="sf-fx-legacy.js"></script><script src="sf-fx-lab.js"></script><script src="fx-scope-art.js"></script>
+<script>
+let ctx,lab,loading,buffer,source;const $=id=>document.getElementById(id),status=msg=>$('status').textContent=msg;
+let saved;try{saved=JSON.parse(localStorage.getItem('sf-fx-lab-v1'));}catch{}
+const initial={tracks:[{mode:2,slots:['MULTI-DELAY','DELOMETER','CHORUS','FLANGER'].map(algorithm=>({algorithm,enabled:false}))}]};
+async function init(){
+ if(!ctx)ctx=new AudioContext();
+ await ctx.resume();
+ if(!loading)loading=SoundFactoryFXLab.create(ctx,{state:saved||initial,onState:s=>{try{localStorage.setItem('sf-fx-lab-v1',JSON.stringify(s));}catch{}}}).then(v=>{lab=v;const volume=ctx.createGain();volume.gain.value=.35;lab.output.connect(volume).connect(ctx.destination);return lab;}).catch(e=>{loading=null;throw e;});
+ return loading;
+}
+window.SoundFactoryInsertState={read:()=>lab?.controller.getState(),init:async()=>(await init()).controller};
+async function open(){try{await init();await SoundFactoryInsertUI.open(0);status('Rack ready. Enable effects to hear them.');}catch(e){status(e.message);}}
+function stop(){if(source){try{source.stop();}catch{}source.disconnect();source=null;}$('stop').disabled=true;}
+$('open').onclick=open;
+$('audio').onchange=async()=>{try{stop();$('play').disabled=true;const f=$('audio').files[0];if(!f)return;await init();buffer=await ctx.decodeAudioData(await f.arrayBuffer());$('play').disabled=false;status(f.name+' — ready');}catch(e){status(e.message);}};
+$('play').onclick=async()=>{try{await init();stop();source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(lab.input);source.start();$('stop').disabled=false;await open();}catch(e){status(e.message);}};
+$('stop').onclick=stop;
+</script>
+<script src="fx-inserts-stage1-ui.js"></script></body></html>
